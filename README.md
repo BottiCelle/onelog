@@ -6,7 +6,7 @@
 
 ## 功能特性
 
-- 🎨 终端彩色输出（WARNING=黄色，ERROR=红色，FATAL=紫色）
+- 🎨 终端等级标签和消息正文同色（NOTE 绿色、WARNING 黄色、ERROR 红色、FATAL 紫色）
 - 📁 可选文件日志（纯文本）
 - 📍 显示文件名和行号（可开关）
 - 📊 脚本退出时自动打印日志统计
@@ -25,13 +25,17 @@ python3 -m pip install onelogg
 也可以直接从 GitHub 安装已标记的版本：
 
 ```bash
-python3 -m pip install "git+https://github.com/BottiCelle/onelog.git@v0.1.2"
+python3 -m pip install "git+https://github.com/BottiCelle/onelog.git@v0.1.3"
 ```
 
-当前包版本为 `0.1.2`，发行名为 `onelogg`，导入名保持为
+当前包版本为 `0.1.3`，发行名为 `onelogg`，导入名保持为
 `onelog`。
 
 ## 使用方法
+
+从 0.1.3 起可使用 `log.note()`。
+`NOTE`（25）介于 INFO 和 WARNING 之间。首次调用 `get_logger(level="NOTE")`
+可隐藏 DEBUG 和 INFO；设为 WARNING 时也会隐藏 NOTE。日志文件不含颜色控制码。
 
 ```python
 from onelog import get_logger
@@ -41,6 +45,7 @@ log = get_logger(__name__, level="DEBUG", show_loc=True, log_file="app.log")
 
 log.debug("调试信息")
 log.info("正常信息")
+log.note("已完成第 %d 步", 2)
 log.warning("警告信息")
 log.error("错误信息")
 log.fatal("致命错误，脚本将退出")
@@ -79,8 +84,10 @@ python examples/multi/main.py
 ──────────────────────────────── 📊 Log Summary ────────────────────────────────
   DEBUG:   1
   INFO:    1
+  NOTE:    1
   WARNING: 1
   ERROR:   1
+  FATAL:   1
 
   Log File: /path/to/app.log
 ────────────────────────────────────────────────────────────────────────────────

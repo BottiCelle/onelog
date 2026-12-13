@@ -18,13 +18,15 @@ import atexit
 import logging
 import os
 import sys
-from typing import Any, Dict, List, NoReturn, Optional, TypedDict, Union
+from typing import TYPE_CHECKING, Any, Dict, List, NoReturn, Optional, TypedDict, Union, cast
 
+from rich.console import ConsoleRenderable
 from rich.logging import RichHandler
+from rich.text import Text
 from rich.traceback import install
 
-__all__ = ["FATAL", "FatalError", "__version__", "get_logger", "log_summary"]
-__version__ = "0.1.2"
+__all__ = ["NOTE", "FATAL", "FatalError", "__version__", "get_logger", "log_summary"]
+__version__ = "0.1.3"
 
 # 全局安装 Rich traceback
 install(show_locals=True)
@@ -55,8 +57,16 @@ _DEFAULT_CONFIG: _Config = {
     "date_format": "[%H:%M:%S]",
 }
 
-# 自定义 FATAL 级别
-FATAL = logging.FATAL  # 50，比 CRITICAL 高
+NOTE = 25
+FATAL = logging.FATAL
+
+
+# 运行时仍返回标准 logger（包括 root），类型检查器需要知道动态注册的方法。
+if TYPE_CHECKING:
+    class _Logger(logging.Logger):
+        def note(self, msg: object, *args: object, **kwargs: Any) -> None: ...
+else:
+    _Logger = logging.Logger
 
 
 class FatalError(Exception):
@@ -73,10 +83,28 @@ _configured: bool = False
 _log_counter: Dict[str, int] = {
     "DEBUG": 0,
     "INFO": 0,
+    "NOTE": 0,
     "WARNING": 0,
     "ERROR": 0,
     "FATAL": 0,
 }
+
+
+_LEVEL_STYLES = {
+    "NOTE": "green",
+    "WARNING": "yellow",
+    "ERROR": "bold red",
+    "FATAL": "bold magenta",
+}
+
+
+class _ConsoleHandler(RichHandler):
+    def render_message(self, record: logging.LogRecord, message: str) -> ConsoleRenderable:
+        style = _LEVEL_STYLES.get(record.levelname)
+        if style:
+            # 避免 Rich 的数字、路径等高亮覆盖等级颜色。
+            return Text(message, style=style)
+        return super().render_message(record, message)
 
 
 class _CountingFilter(logging.Filter):
@@ -99,6 +127,7 @@ def log_summary() -> None:
     console.print(Rule("[bold]📊 Log Summary[/bold]", style="cyan"))
     console.print(f"  DEBUG:   {_log_counter['DEBUG']}")
     console.print(f"  INFO:    {_log_counter['INFO']}")
+    console.print(f"  NOTE:    {_log_counter['NOTE']}", style="green", highlight=False)
     console.print(f"  WARNING: {_log_counter['WARNING']}", style="yellow")
     console.print(f"  ERROR:   {_log_counter['ERROR']}", style="bold red")
     if _log_counter["FATAL"] > 0:
@@ -120,7 +149,7 @@ def get_logger(
     show_summary: Optional[bool] = None,
     gen_log: Optional[bool] = None,
     log_file: Optional[str] = None,
-) -> logging.Logger:
+) -> _Logger:
     """
     获取 logger 实例。
 
@@ -129,7 +158,7 @@ def get_logger(
 
     Args:
         name:        logger 名称，传 __name__
-        level:       日志级别 (DEBUG/INFO/WARNING/ERROR)
+        level:       日志级别 (DEBUG/INFO/NOTE/WARNING/ERROR/FATAL)
         show_loc:    终端是否显示 文件:行号，默认 False
         show_time:   终端是否显示时间，默认 True
         show_summary:脚本退出时是否打印 summary，默认 True
@@ -162,7 +191,7 @@ def get_logger(
         _apply_config()
         _configured = True
 
-    return logging.getLogger(name)
+    return cast(_Logger, logging.getLogger(name))
 
 
 def _apply_config() -> None:
@@ -171,6 +200,7 @@ def _apply_config() -> None:
     if config is None:
         raise RuntimeError("onelog configuration has not been initialized")
 
+    logging.addLevelName(NOTE, "NOTE")
     root = logging.getLogger()
     root.handlers.clear()
     root.setLevel(config["level"])
@@ -179,17 +209,12 @@ def _apply_config() -> None:
     from rich.console import Console
     from rich.theme import Theme
 
-    # 自定义主题：FATAL 用紫色
     custom_theme = Theme(
-        {
-            "logging.level.warning": "yellow",
-            "logging.level.error": "bold red",
-            "logging.level.fatal": "bold magenta",
-        }
+        {f"logging.level.{name.lower()}": style for name, style in _LEVEL_STYLES.items()}
     )
     console = Console(theme=custom_theme)
 
-    rich_handler = RichHandler(
+    rich_handler = _ConsoleHandler(
         console=console,
         rich_tracebacks=True,
         show_path=config["show_loc"],
@@ -222,16 +247,19 @@ def _apply_config() -> None:
         force=True,
     )
 
-    # 给 Logger 添加 fatal() 方法：打印后退出
-    _patch_logger_fatal()
+    _patch_logger_methods()
 
     # 注册退出时自动打印 summary（根据配置决定）
     if config["show_summary"]:
         atexit.register(log_summary)
 
 
-def _patch_logger_fatal() -> None:
-    """给所有 Logger 实例添加 fatal() 方法：打印日志后 sys.exit(1)"""
+def _patch_logger_methods() -> None:
+    """为标准 Logger 注册 note() 和 fatal()。"""
+
+    def note(self: logging.Logger, msg: object, *args: object, **kwargs: Any) -> None:
+        kwargs.setdefault("stacklevel", 2)
+        self.log(NOTE, msg, *args, **kwargs)
 
     def fatal(
         self: logging.Logger, msg: object, *args: object, **kwargs: Any
@@ -241,6 +269,7 @@ def _patch_logger_fatal() -> None:
         self.log(FATAL, msg, *args, **kwargs)
         sys.exit(1)
 
+    setattr(logging.Logger, "note", note)
     setattr(logging.Logger, "fatal", fatal)
     logging.addLevelName(FATAL, "FATAL")
 

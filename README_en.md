@@ -6,7 +6,7 @@ A lightweight Python logging module built on [Rich](https://github.com/textualiz
 
 ## Features
 
-- 🎨 Color-coded terminal output (WARNING=yellow, ERROR=red, FATAL=purple)
+- 🎨 Matching label and message colors (NOTE green, WARNING yellow, ERROR red, FATAL purple)
 - 📁 Optional file logging (plain text)
 - 📍 File path & line number display (toggleable)
 - 📊 Auto log summary on script exit
@@ -25,13 +25,18 @@ python3 -m pip install onelogg
 You can also install a tagged release directly from GitHub:
 
 ```bash
-python3 -m pip install "git+https://github.com/BottiCelle/onelog.git@v0.1.2"
+python3 -m pip install "git+https://github.com/BottiCelle/onelog.git@v0.1.3"
 ```
 
-The current package version is `0.1.2`. Its distribution name is
+The current package version is `0.1.3`. Its distribution name is
 `onelogg`, while its import name remains `onelog`.
 
 ## Usage
+
+`log.note()` is available starting with 0.1.3.
+`NOTE` (25) sits between INFO and WARNING. Pass `level="NOTE"` on the first
+`get_logger()` call to hide DEBUG and INFO. WARNING also hides NOTE.
+Log files remain plain text.
 
 ```python
 from onelog import get_logger
@@ -40,6 +45,7 @@ log = get_logger(__name__, level="DEBUG", show_loc=True, log_file="app.log")
 
 log.debug("debug message")
 log.info("info message")
+log.note("completed step %d", 2)
 log.warning("warning message")
 log.error("error message")
 log.fatal("fatal error, script exits here")
@@ -64,8 +70,10 @@ Log summary prints automatically when the script exits:
 ──────────────────────────────── 📊 Log Summary ────────────────────────────────
   DEBUG:   1
   INFO:    1
+  NOTE:    1
   WARNING: 1
   ERROR:   1
+  FATAL:   1
 
   Log File: /path/to/app.log
 ────────────────────────────────────────────────────────────────────────────────
