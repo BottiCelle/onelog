@@ -26,11 +26,10 @@ python3 -m pip install onelogg
 You can also install a tagged release directly from GitHub:
 
 ```bash
-python3 -m pip install "git+https://github.com/BottiCelle/onelog.git@v0.1.4"
+python3 -m pip install "git+https://github.com/BottiCelle/onelog.git@v0.1.5"
 ```
 
-The current package version is `0.1.4`. Its distribution name is
-`onelogg`, while its import name remains `onelog`.
+The current version is `0.1.5`. Install `onelogg` and import `onelog`.
 
 ## Usage
 
@@ -65,7 +64,9 @@ Starting with `onelogg` 0.1.2, the wheel ships PEP 561 inline types. Type
 checkers such as Pyright and mypy discover the `onelog` types automatically,
 so consumers no longer need to maintain a local `.pyi` file.
 
-Log summary prints automatically when the script exits:
+## Log summary
+
+The summary prints automatically when the script exits:
 
 ```
 ──────────────────────────────── 📊 Log Summary ────────────────────────────────
@@ -79,6 +80,33 @@ Log summary prints automatically when the script exits:
   Log File: /path/to/app.log
 ────────────────────────────────────────────────────────────────────────────────
 ```
+
+### Custom summary (0.1.5)
+
+The callback receives the same Rich Console after all six counts (including
+zero FATALs) and before the optional log path. It can read the final result:
+
+```python
+from onelog import get_logger, set_summary_callback
+
+log = get_logger(__name__, gen_log=False)
+result = "NOT_RUN"
+
+def simulation_summary(console):
+    console.rule("Simulation Summary")
+    console.print(f"  Result : {result}")
+
+set_summary_callback(simulation_summary)
+log.note("Simulation finished")
+result = "PASS"
+```
+
+Registration replaces the previous process-wide callback. Pass `None` to clear it.
+Console output bypasses the log file and counters. Both normal exit and
+`log.fatal()` trigger the summary. Set `show_summary=False` on the first
+`get_logger()` call to disable automatic summaries. Manual calls to
+`onelog.log_summary()` still work. Ordinary callback exceptions produce a
+warning on stderr without changing the exit code.
 
 ## License
 

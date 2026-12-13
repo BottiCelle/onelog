@@ -26,11 +26,10 @@ python3 -m pip install onelogg
 也可以直接从 GitHub 安装已标记的版本：
 
 ```bash
-python3 -m pip install "git+https://github.com/BottiCelle/onelog.git@v0.1.4"
+python3 -m pip install "git+https://github.com/BottiCelle/onelog.git@v0.1.5"
 ```
 
-当前包版本为 `0.1.4`，发行名为 `onelogg`，导入名保持为
-`onelog`。
+当前版本为 `0.1.5`，发行名为 `onelogg`，导入名为 `onelog`。
 
 ## 使用方法
 
@@ -93,6 +92,31 @@ python examples/multi/main.py
   Log File: /path/to/app.log
 ────────────────────────────────────────────────────────────────────────────────
 ```
+
+### 自定义统计（0.1.5）
+
+在六级计数（含零次的 FATAL）之后、日志文件路径之前插入自定义内容。
+回调收到同一个 Rich Console，可在退出时读取最终结果：
+
+```python
+from onelog import get_logger, set_summary_callback
+
+log = get_logger(__name__, gen_log=False)
+result = "NOT_RUN"
+
+def simulation_summary(console):
+    console.rule("Simulation Summary")
+    console.print(f"  Result : {result}")
+
+set_summary_callback(simulation_summary)
+log.note("Simulation finished")
+result = "PASS"
+```
+
+进程内只保留最后注册的回调，传入 `None` 清除。用 `console.print()`
+输出不会写入日志文件或改变计数。正常退出和 `log.fatal()` 退出都会触发统计。
+首次调用 `get_logger(show_summary=False)` 可关闭自动统计，仍可手动调用
+`onelog.log_summary()`。回调抛出普通异常时会向 stderr 输出警告，保留原退出码。
 
 ## License
 

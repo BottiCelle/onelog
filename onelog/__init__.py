@@ -18,15 +18,18 @@ import atexit
 import logging
 import os
 import sys
-from typing import TYPE_CHECKING, Any, Dict, List, NoReturn, Optional, TypedDict, Union, cast
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, NoReturn, Optional, TypedDict, Union, cast
 
-from rich.console import ConsoleRenderable
+from rich.console import Console, ConsoleRenderable
 from rich.logging import RichHandler
 from rich.text import Text
 from rich.traceback import install
 
-__all__ = ["NOTE", "FATAL", "FatalError", "__version__", "get_logger", "log_summary"]
-__version__ = "0.1.4"
+__all__ = [
+    "NOTE", "FATAL", "FatalError", "__version__", "get_logger", "log_summary",
+    "set_summary_callback",
+]
+__version__ = "0.1.5"
 
 # 全局安装 Rich traceback
 install(show_locals=True)
@@ -117,9 +120,17 @@ class _CountingFilter(logging.Filter):
         return True
 
 
+_summary_callback: Optional[Callable[[Console], None]] = None
+
+
+def set_summary_callback(callback: Optional[Callable[[Console], None]]) -> None:
+    """注册或替换进程级摘要回调，传入 None 清除。回调使用传入的 Rich Console 输出。"""
+    global _summary_callback
+    _summary_callback = callback
+
+
 def log_summary() -> None:
     """打印日志统计摘要"""
-    from rich.console import Console
     from rich.rule import Rule
 
     console = Console()
@@ -130,9 +141,15 @@ def log_summary() -> None:
     console.print(f"  NOTE:    {_log_counter['NOTE']}", style="green", highlight=False)
     console.print(f"  WARNING: {_log_counter['WARNING']}", style="yellow")
     console.print(f"  ERROR:   {_log_counter['ERROR']}", style="bold red")
-    if _log_counter["FATAL"] > 0:
-        console.print(f"  FATAL:   {_log_counter['FATAL']}", style="bold magenta")
+    console.print(f"  FATAL:   {_log_counter['FATAL']}", style="bold magenta")
     console.print()
+    callback = _summary_callback
+    if callback is not None:
+        try:
+            callback(console)
+        except Exception as exc:
+            print(f"WARNING: Summary callback failed: {exc}", file=sys.stderr)
+
     config = _global_config
     if config is not None and config["log_file"] is not None:
         log_path = os.path.abspath(config["log_file"])
@@ -206,7 +223,6 @@ def _apply_config() -> None:
     root.setLevel(config["level"])
 
     # RichHandler — 终端彩色输出
-    from rich.console import Console
     from rich.theme import Theme
 
     custom_theme = Theme(
