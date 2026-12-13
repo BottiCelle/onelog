@@ -60,6 +60,24 @@ log.fatal("stop 42")
                 ), line
 
 
+def test_default_terminal_repeats_timestamp_for_same_second():
+    result = run_logger("""
+import logging
+from onelog import NOTE
+
+log = get_logger("demo", gen_log=False, show_summary=False)
+for message in ("first", "second"):
+    record = logging.LogRecord("demo", NOTE, "example.py", 1, message, (), None)
+    record.created = 1700000000
+    log.handle(record)
+""")
+    assert result.returncode == 0, result.stderr
+    first, second = Text.from_ansi(result.stdout).plain.splitlines()
+    timestamp = first.split()[0]
+    assert timestamp.startswith("[") and timestamp.endswith("]")
+    assert second.split() == [timestamp, "NOTE", "second"]
+
+
 def test_summary_counts_only_visible_notes():
     result = run_logger("""
 log = get_logger("demo", gen_log=False)

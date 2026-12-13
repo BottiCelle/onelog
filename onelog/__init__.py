@@ -26,7 +26,7 @@ from rich.text import Text
 from rich.traceback import install
 
 __all__ = ["NOTE", "FATAL", "FatalError", "__version__", "get_logger", "log_summary"]
-__version__ = "0.1.3"
+__version__ = "0.1.4"
 
 # 全局安装 Rich traceback
 install(show_locals=True)
@@ -220,6 +220,7 @@ def _apply_config() -> None:
         show_path=config["show_loc"],
         show_level=True,
         show_time=config["show_time"],
+        omit_repeated_times=False,
         log_time_format=config["date_format"],
         markup=False,
     )

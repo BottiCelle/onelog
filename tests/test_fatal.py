@@ -22,7 +22,7 @@ def test_package_exposes_version_and_logger():
         gen_log=False,
     )
 
-    assert onelog.__version__ == "0.1.3"
+    assert onelog.__version__ == "0.1.4"
     assert isinstance(logger, logging.Logger)
 
 

@@ -8,6 +8,7 @@ A lightweight Python logging module built on [Rich](https://github.com/textualiz
 
 - 🎨 Matching label and message colors (NOTE green, WARNING yellow, ERROR red, FATAL purple)
 - 📁 Optional file logging (plain text)
+- Each terminal entry shows a timestamp by default, even within the same second. Set `show_time=False` to hide it.
 - 📍 File path & line number display (toggleable)
 - 📊 Auto log summary on script exit
 - 💀 `log.fatal()` — print and exit
@@ -25,10 +26,10 @@ python3 -m pip install onelogg
 You can also install a tagged release directly from GitHub:
 
 ```bash
-python3 -m pip install "git+https://github.com/BottiCelle/onelog.git@v0.1.3"
+python3 -m pip install "git+https://github.com/BottiCelle/onelog.git@v0.1.4"
 ```
 
-The current package version is `0.1.3`. Its distribution name is
+The current package version is `0.1.4`. Its distribution name is
 `onelogg`, while its import name remains `onelog`.
 
 ## Usage

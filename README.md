@@ -8,6 +8,7 @@
 
 - 🎨 终端等级标签和消息正文同色（NOTE 绿色、WARNING 黄色、ERROR 红色、FATAL 紫色）
 - 📁 可选文件日志（纯文本）
+- 默认每条终端日志都显示时间戳，即使在同一秒内。可用 `show_time=False` 关闭。
 - 📍 显示文件名和行号（可开关）
 - 📊 脚本退出时自动打印日志统计
 - 💀 `log.fatal()` — 打印日志后立即退出脚本
@@ -25,10 +26,10 @@ python3 -m pip install onelogg
 也可以直接从 GitHub 安装已标记的版本：
 
 ```bash
-python3 -m pip install "git+https://github.com/BottiCelle/onelog.git@v0.1.3"
+python3 -m pip install "git+https://github.com/BottiCelle/onelog.git@v0.1.4"
 ```
 
-当前包版本为 `0.1.3`，发行名为 `onelogg`，导入名保持为
+当前包版本为 `0.1.4`，发行名为 `onelogg`，导入名保持为
 `onelog`。
 
 ## 使用方法
