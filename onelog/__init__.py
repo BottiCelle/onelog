@@ -29,7 +29,7 @@ __all__ = [
     "NOTE", "FATAL", "FatalError", "__version__", "get_logger", "log_summary",
     "set_summary_callback",
 ]
-__version__ = "0.1.5"
+__version__ = "0.1.6"
 
 # 全局安装 Rich traceback
 install(show_locals=True)

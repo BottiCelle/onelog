@@ -26,10 +26,10 @@ python3 -m pip install onelogg
 也可以直接从 GitHub 安装已标记的版本：
 
 ```bash
-python3 -m pip install "git+https://github.com/BottiCelle/onelog.git@v0.1.5"
+python3 -m pip install "git+https://github.com/BottiCelle/onelog.git@v0.1.6"
 ```
 
-当前版本为 `0.1.5`，发行名为 `onelogg`，导入名为 `onelog`。
+当前版本为 `0.1.6`，发行名为 `onelogg`，导入名为 `onelog`。
 
 ## 使用方法
 

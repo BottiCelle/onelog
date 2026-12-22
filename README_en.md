@@ -26,10 +26,10 @@ python3 -m pip install onelogg
 You can also install a tagged release directly from GitHub:
 
 ```bash
-python3 -m pip install "git+https://github.com/BottiCelle/onelog.git@v0.1.5"
+python3 -m pip install "git+https://github.com/BottiCelle/onelog.git@v0.1.6"
 ```
 
-The current version is `0.1.5`. Install `onelogg` and import `onelog`.
+The current version is `0.1.6`. Install `onelogg` and import `onelog`.
 
 ## Usage
 

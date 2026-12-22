@@ -25,7 +25,7 @@ def test_wheel_uses_onelogg_distribution_identity(tmp_path: Path) -> None:
     )
 
     assert completed.returncode == 0, completed.stdout + completed.stderr
-    wheel = next(tmp_path.glob("onelogg-0.1.5-*.whl"))
+    wheel = next(tmp_path.glob("onelogg-0.1.6-*.whl"))
     with ZipFile(wheel) as archive:
         names = archive.namelist()
         metadata_path = next(
@@ -34,7 +34,7 @@ def test_wheel_uses_onelogg_distribution_identity(tmp_path: Path) -> None:
         metadata = BytesParser().parsebytes(archive.read(metadata_path))
 
     assert metadata["Name"] == "onelogg"
-    assert metadata["Version"] == "0.1.5"
+    assert metadata["Version"] == "0.1.6"
     assert metadata["Author"] == "BottiCelle"
     assert "onelog/__init__.py" in names
     assert "onelog/py.typed" in names
